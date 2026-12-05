@@ -4,7 +4,7 @@
 set -euo pipefail
 HOST=jack@192.168.1.100
 DIR=jack-sleath-site
-REPO=https://github.com/jack-sleath/jack-sleath.github.io.git
+REPO=https://github.com/jack-sleath/portfolio.git
 cd "$(dirname "$0")"
 SSH="ssh -o BatchMode=yes -o ConnectTimeout=5 $HOST"
 
