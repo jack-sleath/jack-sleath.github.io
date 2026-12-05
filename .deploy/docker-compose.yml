@@ -1,0 +1,32 @@
+# jack-sleath.dev, self-hosted on jacksbox (replaces GitHub Pages). Lives in ~/jack-sleath-site on the server.
+# ./site is a git clone of this repo, refreshed by `git pull` from jack's crontab every 5 minutes,
+# so pushing to master deploys, same as GitHub Pages. Set up / update with .deploy/deploy.sh.
+name: jack-sleath-site
+
+services:
+  web:
+    image: nginx:stable-alpine
+    container_name: jack-sleath-site
+    labels:  # shows up on the LAN dashboard (~/homepage, port 3000)
+      homepage.group: Apps
+      homepage.name: jack-sleath.dev
+      homepage.icon: mdi-web
+      homepage.href: http://192.168.1.100:8093
+      homepage.description: Personal site (was GitHub Pages)
+      homepage.siteMonitor: http://192.168.1.100:8093
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/var/cache/nginx, /var/run, /tmp]
+    ports:
+      - "0.0.0.0:8093:80"     # LAN (IPv4 only); public via the tunnel network
+    volumes:
+      - ./site:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    networks: [default, tunnel]   # tunnel = shared with cloudflared (public hostname)
+    logging:
+      options: { max-size: 10m, max-file: "3" }
+
+networks:
+  tunnel:            # shared with cloudflared; only services that should be public join it
+    name: tunnel
+    external: true
